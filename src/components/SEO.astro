@@ -4,17 +4,44 @@ interface Props {
   description: string;
   canonical?: string;
   ogImage?: string;
+  published?: string;
 }
 
 const {
   title,
   description,
   canonical = Astro.url.href,
-  ogImage = new URL('/logo.jpg', Astro.site).href,
+  ogImage = new URL('/og-image.jpg', Astro.site).href,
+  published,
 } = Astro.props;
 
 const siteName = 'Electromecánica Eprom';
 const fullTitle = title === siteName ? title : `${title} | ${siteName}`;
+const home = new URL('/', Astro.site).href;
+const businessId = `${home}#taller`;
+const article = published && {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'BlogPosting',
+      headline: title,
+      description,
+      datePublished: published,
+      mainEntityOfPage: canonical,
+      image: ogImage,
+      author: { '@id': businessId },
+      publisher: { '@id': businessId },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Inicio', item: home },
+        { '@type': 'ListItem', position: 2, name: 'Blog', item: new URL('/blog/', Astro.site).href },
+        { '@type': 'ListItem', position: 3, name: title, item: canonical },
+      ],
+    },
+  ],
+};
 ---
 
 <!-- Primary Meta Tags -->
@@ -28,7 +55,7 @@ const fullTitle = title === siteName ? title : `${title} | ${siteName}`;
 <meta name="language" content="es" />
 
 <!-- Open Graph -->
-<meta property="og:type" content="website" />
+<meta property="og:type" content={published ? 'article' : 'website'} />
 <meta property="og:url" content={canonical} />
 <meta property="og:title" content={fullTitle} />
 <meta property="og:description" content={description} />
@@ -43,8 +70,8 @@ const fullTitle = title === siteName ? title : `${title} | ${siteName}`;
 <meta name="twitter:image" content={ogImage} />
 
 <!-- Favicon -->
-<link rel="icon" type="image/jpeg" href="/logo.jpg" />
-<link rel="apple-touch-icon" href="/logo.jpg" />
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
 <!-- Google Fonts -->
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -54,9 +81,11 @@ const fullTitle = title === siteName ? title : `${title} | ${siteName}`;
 <script type="application/ld+json" set:html={JSON.stringify({
   "@context": "https://schema.org",
   "@type": "AutoRepair",
+  "@id": businessId,
   "name": "Electromecánica Eprom",
   "image": ogImage,
-  "url": "https://electromecanicaeprom.es",
+  "url": home,
+  "sameAs": ["https://www.instagram.com/electromecanicaeprom"],
   "telephone": "+34971906236",
   "email": "electromecanicaeprom@gmail.com",
   "address": {
@@ -69,8 +98,8 @@ const fullTitle = title === siteName ? title : `${title} | ${siteName}`;
   },
   "geo": {
     "@type": "GeoCoordinates",
-    "latitude": 39.5833,
-    "longitude": 2.6253
+    "latitude": 39.5850871,
+    "longitude": 2.6481269
   },
   "openingHoursSpecification": [
     {
@@ -103,3 +132,4 @@ const fullTitle = title === siteName ? title : `${title} | ${siteName}`;
     ]
   }
 })} />
+{article && <script type="application/ld+json" set:html={JSON.stringify(article)} />}

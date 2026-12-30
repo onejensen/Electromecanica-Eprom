@@ -44,7 +44,7 @@ All internal `href` links use `import.meta.env.BASE_URL` prefix (currently `/`).
 
 All pages use `src/layouts/Layout.astro` which wraps content with Navbar, Footer, and WhatsAppButton. Every page must pass `title` and `description` props to Layout.
 
-`src/components/SEO.astro` handles meta tags, Open Graph, Twitter cards, and Schema.org JSON-LD (type: AutoRepair). Business details (address, phone, hours) live here. The default OG image is `/logo.jpg` (absolute URL via `Astro.site`).
+`src/components/SEO.astro` handles meta tags, Open Graph, Twitter cards, and Schema.org JSON-LD (type: AutoRepair). Business details (address, phone, hours) live here. The default OG image is `/og-image.jpg` (absolute URL via `Astro.site`). Blog articles pass `published="YYYY-MM-DD"` to Layout to emit BlogPosting + BreadcrumbList.
 
 ### Design System
 
@@ -67,7 +67,8 @@ All pages use `src/layouts/Layout.astro` which wraps content with Navbar, Footer
 ### Assets
 
 - `public/LOGO_EPROM_.png` — logo with transparent background (used in Navbar and hero)
-- `public/logo.jpg` — logo on orange background (used as favicon and OG social share image)
+- `public/logo.jpg` — logo on orange background, 12000px original (not served by any page)
+- `public/favicon-96.png`, `public/apple-touch-icon.png`, `public/og-image.jpg` — favicon, iOS icon and 1200×630 social image, made from `logo.jpg`
 - `public/galeria/` — 7 compressed workshop photos
 
 ### Business Contact Info
