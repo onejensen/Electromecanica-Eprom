@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://www.electromecanicaeprom.com/sitemap-index.xml
