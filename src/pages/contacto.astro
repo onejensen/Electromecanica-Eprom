@@ -19,7 +19,7 @@ import Layout from '../layouts/Layout.astro';
         <!-- Formulario -->
         <div>
           <h2 style="font-family:'Bebas Neue',sans-serif;font-size:2rem;color:#F0F0F0;letter-spacing:0.04em;margin-bottom:24px;">Solicita tu cita</h2>
-          <form action="https://formspree.io/f/PLACEHOLDER" method="POST" style="display:flex;flex-direction:column;gap:20px;">
+          <form id="cita-form" action="https://wa.me/34625086015" method="GET" style="display:flex;flex-direction:column;gap:20px;">
             <div>
               <label for="nombre" style="display:block;font-size:0.85rem;font-family:'Barlow Condensed',sans-serif;color:#9ca3af;margin-bottom:6px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;">Nombre completo *</label>
               <input type="text" id="nombre" name="nombre" required placeholder="Tu nombre" style="width:100%;padding:12px 16px;background:#242424;border:1px solid #444;border-radius:2px;color:#F0F0F0;font-family:'Barlow Condensed',sans-serif;font-size:1rem;outline:none;transition:border-color 0.15s;" onfocus="this.style.borderColor='#F5A623'" onblur="this.style.borderColor='#444'">
@@ -57,9 +57,9 @@ import Layout from '../layouts/Layout.astro';
               <textarea id="mensaje" name="mensaje" rows="4" placeholder="Cuéntanos qué le pasa a tu vehículo..." style="width:100%;padding:12px 16px;background:#242424;border:1px solid #444;border-radius:2px;color:#F0F0F0;font-family:'Barlow Condensed',sans-serif;font-size:1rem;outline:none;resize:vertical;transition:border-color 0.15s;" onfocus="this.style.borderColor='#F5A623'" onblur="this.style.borderColor='#444'"></textarea>
             </div>
             <button type="submit" style="width:100%;padding:16px;background:#F5A623;color:#111111;font-family:'Barlow Condensed',sans-serif;font-size:1.1rem;font-weight:700;border:none;border-radius:2px;cursor:pointer;text-transform:uppercase;letter-spacing:0.1em;transition:background 0.15s,transform 0.15s;" onmouseover="this.style.background='#c97d10';this.style.transform='translateY(-2px)'" onmouseout="this.style.background='#F5A623';this.style.transform='translateY(0)'">
-              Enviar Solicitud de Cita
+              Enviar solicitud por WhatsApp
             </button>
-            <p style="font-size:0.8rem;color:#666;text-align:center;font-family:'Barlow Condensed',sans-serif;">Te contactaremos en menos de 24 horas para confirmar tu cita.</p>
+            <p style="font-size:0.8rem;color:#666;text-align:center;font-family:'Barlow Condensed',sans-serif;">Se abrirá WhatsApp con tu solicitud escrita: solo tienes que pulsar enviar. Te contactaremos en menos de 24 horas para confirmar tu cita.</p>
           </form>
         </div>
 
@@ -137,6 +137,27 @@ import Layout from '../layouts/Layout.astro';
       </div>
     </div>
   </section>
+
+  <script>
+    // El formulario no tiene servidor: prepara el mensaje y lo abre en el WhatsApp del taller.
+    const form = document.getElementById('cita-form') as HTMLFormElement;
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const datos = new FormData(form);
+      const valor = (campo: string) => String(datos.get(campo) ?? '').trim();
+      const servicio = document.getElementById('servicio') as HTMLSelectElement;
+
+      const lineas = [`Hola, soy ${valor('nombre')} y me gustaría pedir cita.`, `Teléfono: ${valor('telefono')}`];
+      if (valor('email')) lineas.push(`Email: ${valor('email')}`);
+      if (valor('vehiculo')) lineas.push(`Vehículo: ${valor('vehiculo')}`);
+      if (valor('servicio')) lineas.push(`Servicio: ${servicio.selectedOptions[0].text}`);
+      if (valor('mensaje')) lineas.push('', valor('mensaje'));
+
+      const url = `${form.action}?text=${encodeURIComponent(lineas.join('\n'))}`;
+      // Si el navegador bloquea la pestaña nueva, se abre en esta.
+      if (!window.open(url, '_blank')) window.location.href = url;
+    });
+  </script>
 </Layout>
 
 <style>
